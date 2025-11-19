@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Weather App</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
+  body { background: #0d1117; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; padding: 20px; }
+
+  .container {
+    background: #161b22;
+    padding: 30px;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(88,166,255,0.3);
+  }
+
+  h2 { color: #58a6ff; margin-bottom: 15px; }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    margin-bottom: 15px;
+    background: #0d1117;
+    color: white;
+    outline: none;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    background: #58a6ff;
+    color: black;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover { background: #7db8ff; }
+
+  .weather-box {
+    margin-top: 20px;
+    background: #111827;
+    padding: 20px;
+    border-radius: 10px;
+    display: none;
+  }
+
+  .temp { font-size: 2.5rem; font-weight: bold; margin: 10px 0; }
+  .desc { font-size: 1.2rem; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Weather Forecast</h2>
+
+  <input type="text" id="city" placeholder="Enter city name..." />
+  <button onclick="getWeather()">Get Weather</button>
+  <button onclick="getLocationWeather()">Use My Location</button>
+
+  <div class="weather-box" id="weatherBox">
+    <h3 id="cityName"></h3>
+    <div class="temp" id="temperature"></div>
+    <div class="desc" id="description"></div>
+    <div id="details"></div>
+  </div>
+</div>
+
+<script>
+  const API_KEY = "YOUR_API_KEY_HERE"; // Replace with your OpenWeather API key
+
+  async function getWeather() {
+    const city = document.getElementById("city").value;
+    if (!city) return alert("Please enter a city name!");
+    fetchWeather(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`);
+  }
+
+  function getLocationWeather() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(position => {
+        const { latitude, longitude } = position.coords;
+        fetchWeather(`https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${API_KEY}&units=metric`);
+      });
+    } else {
+      alert("Geolocation not supported");
+    }
+  }
+
+  async function fetchWeather(url) {
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (data.cod !== 200) {
+        alert("City not found!");
+        return;
+      }
+
+      document.getElementById("weatherBox").style.display = "block";
+      document.getElementById("cityName").textContent = data.name;
+      document.getElementById("temperature").textContent = Math.round(data.main.temp) + "°C";
+      document.getElementById("description").textContent = data.weather[0].description.toUpperCase();
+
+      document.getElementById("details").innerHTML = `
+        <p>Humidity: ${data.main.humidity}%</p>
+        <p>Wind Speed: ${data.wind.speed} m/s</p>
+        <p>Feels Like: ${Math.round(data.main.feels_like)}°C</p>
+      `;
+    } catch (error) {
+      alert("Error fetching weather data.");
+    }
+  }
+</script>
+
+</body>
+</html>
